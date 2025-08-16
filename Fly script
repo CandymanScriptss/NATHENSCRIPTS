@@ -1,0 +1,56 @@
+local UserInputService = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local flying = false
+local speed = 50  -- Speed of the flying movement
+
+-- You may want to add a more complex flying mechanic here, this is a simplified example.
+local flyPart = Instance.new("Part")
+flyPart.Size = Vector3.new(1, 1, 1)
+flyPart.Shape = Enum.PartType.Ball
+flyPart.Anchored = true
+flyPart.CanCollide = false
+flyPart.Parent = character
+
+-- Toggle flying
+local function toggleFly()
+    if not flying then
+        flying = true
+        humanoid.PlatformStand = true  -- Disable default walking behavior
+        flyPart.Position = character.HumanoidRootPart.Position
+        flyPart.Parent = workspace
+    else
+        flying = false
+        humanoid.PlatformStand = false  -- Re-enable walking behavior
+        flyPart.Parent = nil
+    end
+end
+
+-- Function to handle joystick input
+local function handleJoystickInput(input)
+    if flying then
+        local moveDirection = Vector3.new(0, 0, 0)
+        if input.UserInputType == Enum.UserInputType.Gamepad1 then
+            -- Gamepad Left Stick for movement (WASD-like control)
+            moveDirection = Vector3.new(input.Position.X, input.Position.Y, input.Position.Z) * speed
+        end
+
+        -- Update fly position based on joystick input
+        flyPart.CFrame = flyPart.CFrame + moveDirection
+    end
+end
+
+-- Listen for input events
+UserInputService.InputChanged:Connect(function(input, gameProcessed)
+    if not gameProcessed then
+        handleJoystickInput(input)
+    end
+end)
+
+-- Start flying with a specific input (e.g., 'F' key or something else)
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.F then
+        toggleFly()
+    end
+end)
